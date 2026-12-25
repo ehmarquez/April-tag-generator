@@ -318,7 +318,7 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
         }
         val fullscreenButton = Button(this).apply {
             text = "Fullscreen"
-            setOnClickListener { setImmersive(!immersive) }
+            setOnClickListener { setImmersiveMode(!immersive) }
         }
         val resetButton = Button(this).apply {
             text = "Reset frame"
@@ -355,7 +355,7 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
         syncMarkerView()
     }
 
-    private fun setImmersive(value: Boolean) {
+    private fun setImmersiveMode(value: Boolean) {
         immersive = value
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             val controller = window.insetsController ?: return
