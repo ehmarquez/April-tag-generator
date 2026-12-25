@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App icon foreground: AprilTag 36h11, ID 586, scaled into the adaptive-icon safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#000000"
+        android:pathData="M25.2,25.2h7.2v7.2h-7.2zM32.4,25.2h7.2v7.2h-7.2zM39.6,25.2h7.2v7.2h-7.2zM46.8,25.2h7.2v7.2h-7.2zM54.0,25.2h7.2v7.2h-7.2zM61.2,25.2h7.2v7.2h-7.2zM68.4,25.2h7.2v7.2h-7.2zM75.6,25.2h7.2v7.2h-7.2zM25.2,32.4h7.2v7.2h-7.2zM54.0,32.4h7.2v7.2h-7.2zM68.4,32.4h7.2v7.2h-7.2zM75.6,32.4h7.2v7.2h-7.2zM25.2,39.6h7.2v7.2h-7.2zM32.4,39.6h7.2v7.2h-7.2zM39.6,39.6h7.2v7.2h-7.2zM46.8,39.6h7.2v7.2h-7.2zM54.0,39.6h7.2v7.2h-7.2zM75.6,39.6h7.2v7.2h-7.2zM25.2,46.8h7.2v7.2h-7.2zM39.6,46.8h7.2v7.2h-7.2zM75.6,46.8h7.2v7.2h-7.2zM25.2,54.0h7.2v7.2h-7.2zM39.6,54.0h7.2v7.2h-7.2zM46.8,54.0h7.2v7.2h-7.2zM61.2,54.0h7.2v7.2h-7.2zM68.4,54.0h7.2v7.2h-7.2zM75.6,54.0h7.2v7.2h-7.2zM25.2,61.2h7.2v7.2h-7.2zM39.6,61.2h7.2v7.2h-7.2zM61.2,61.2h7.2v7.2h-7.2zM75.6,61.2h7.2v7.2h-7.2zM25.2,68.4h7.2v7.2h-7.2zM46.8,68.4h7.2v7.2h-7.2zM54.0,68.4h7.2v7.2h-7.2zM75.6,68.4h7.2v7.2h-7.2zM25.2,75.6h7.2v7.2h-7.2zM32.4,75.6h7.2v7.2h-7.2zM39.6,75.6h7.2v7.2h-7.2zM46.8,75.6h7.2v7.2h-7.2zM54.0,75.6h7.2v7.2h-7.2zM61.2,75.6h7.2v7.2h-7.2zM68.4,75.6h7.2v7.2h-7.2zM75.6,75.6h7.2v7.2h-7.2z" />
+</vector>
