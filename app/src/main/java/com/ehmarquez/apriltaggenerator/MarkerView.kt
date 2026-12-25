@@ -30,6 +30,22 @@ class MarkerView(context: Context) : View(context) {
     var measuredFps: Float = 0f
     var targetFps: Int = 30
     var running: Boolean = false
+    /** OLED mode: black background/UI and grey instead of white tag cells,
+     *  so far fewer pixels are lit during long runs. The marker keeps its
+     *  black-on-light contrast, so detectors still find it. */
+    var oledMode: Boolean = false
+    /** Slowly orbit the tag by a few pixels to spread OLED burn-in.
+     *  Off by default: it moves the marker, which matters if the camera
+     *  is measuring pose rather than just identifying the tag. */
+    var pixelShift: Boolean = false
+    /** Brightness of the tag's light cells in OLED mode, 0f..1f.
+     *  Lower = less power/burn-in; detectors only need contrast. */
+    var tagBrightness: Float = 0.75f
+        set(value) {
+            field = value.coerceIn(0.05f, 1f)
+            val v = (field * 255).toInt()
+            grey.color = Color.rgb(v, v, v)
+        }
 
     private val black = Paint().apply { color = Color.BLACK; style = Paint.Style.FILL }
     private val white = Paint().apply { color = Color.WHITE; style = Paint.Style.FILL }
@@ -39,10 +55,22 @@ class MarkerView(context: Context) : View(context) {
     private val textPaint = Paint().apply {
         color = Color.BLACK; isAntiAlias = true
     }
+    private val grey = Paint().apply {
+        color = Color.rgb(190, 190, 190); style = Paint.Style.FILL
+    }
+    private val dimBallPaint = Paint().apply {
+        color = Color.rgb(160, 25, 25); style = Paint.Style.FILL; isAntiAlias = true
+    }
+
+    /** Paint for a "white" tag cell: pure white normally, grey on OLED. */
+    private val lightCell: Paint get() = if (oledMode) grey else white
+    /** Paint for background / outlines that flip with the theme. */
+    private val bgPaint: Paint get() = if (oledMode) black else white
+    private val fgPaint: Paint get() = if (oledMode) white else black
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), white)
+        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), bgPaint)
         if (width == 0 || height == 0) return
 
         val density = resources.displayMetrics.density
@@ -67,11 +95,19 @@ class MarkerView(context: Context) : View(context) {
         // Snap the cell size to whole pixels so cells stay crisp squares.
         val cell = (tagSize / n).toInt().coerceAtLeast(1).toFloat()
         val drawn = cell * n
-        val left = (availW - drawn) / 2f
-        val top = (availH - drawn) / 2f
+        var left = (availW - drawn) / 2f
+        var top = (availH - drawn) / 2f
+        if (pixelShift) {
+            // One slow orbit every 10 minutes, radius ~1.5% of width:
+            // enough to spread burn-in, slow enough to ignore per-frame.
+            val angle = ballTimeSeconds / 600f * 2f * Math.PI.toFloat()
+            val radius = width * 0.015f
+            left += kotlin.math.cos(angle) * radius
+            top += kotlin.math.sin(angle) * radius
+        }
         for (r in 0 until n) {
             for (c in 0 until n) {
-                val paint = if (grid[r][c]) white else black
+                val paint = if (grid[r][c]) lightCell else black
                 canvas.drawRect(
                     left + c * cell, top + r * cell,
                     left + (c + 1) * cell, top + (r + 1) * cell, paint,
@@ -97,7 +133,7 @@ class MarkerView(context: Context) : View(context) {
         val phaseY = (ballTimeSeconds % periodY) / periodY
         val triY = if (phaseY < 0.5f) phaseY * 2f else 2f - phaseY * 2f
         val bounce = (triY - 0.5f) * (laneHeight - 2f * radius)
-        canvas.drawCircle(cx, cy + bounce, radius, ballPaint)
+        canvas.drawCircle(cx, cy + bounce, radius, if (oledMode) dimBallPaint else ballPaint)
     }
 
     private fun drawBinaryCounter(canvas: Canvas, top: Float, rowHeight: Float) {
@@ -108,17 +144,18 @@ class MarkerView(context: Context) : View(context) {
         val value = frame and ((1L shl COUNTER_BITS) - 1)
         for (i in COUNTER_BITS - 1 downTo 0) {
             val bitSet = (value shr i) and 1L == 1L
-            canvas.drawRect(x, y, x + cell, y + cell, if (bitSet) black else white)
+            canvas.drawRect(x, y, x + cell, y + cell, if (bitSet) fgPaint else bgPaint)
             // Thin outline so white (0) squares are still locatable.
-            canvas.drawRect(x, y, x + cell, y + 1f, black)
-            canvas.drawRect(x, y + cell - 1f, x + cell, y + cell, black)
-            canvas.drawRect(x, y, x + 1f, y + cell, black)
-            canvas.drawRect(x + cell - 1f, y, x + cell, y + cell, black)
+            canvas.drawRect(x, y, x + cell, y + 1f, fgPaint)
+            canvas.drawRect(x, y + cell - 1f, x + cell, y + cell, fgPaint)
+            canvas.drawRect(x, y, x + 1f, y + cell, fgPaint)
+            canvas.drawRect(x + cell - 1f, y, x + cell, y + cell, fgPaint)
             x += cell
         }
     }
 
     private fun drawText(canvas: Canvas, baseline: Float, textHeight: Float) {
+        textPaint.color = if (oledMode) Color.WHITE else Color.BLACK
         textPaint.textSize = textHeight * 0.72f
         val state = if (running) "%.1f fps".format(measuredFps) else "paused"
         val label = "${family.displayName}  id=$tagId  frame=$frame  " +
@@ -129,11 +166,11 @@ class MarkerView(context: Context) : View(context) {
 
     private fun drawCornerToggle(canvas: Canvas, density: Float) {
         val size = 36f * density
-        val paint = if (frame % 2L == 0L) black else white
+        val paint = if (frame % 2L == 0L) fgPaint else bgPaint
         canvas.drawRect(0f, 0f, size, size, paint)
         // Outline so the white state is still visible against the background.
-        canvas.drawRect(0f, size - 2f, size, size, black)
-        canvas.drawRect(size - 2f, 0f, size, size, black)
+        canvas.drawRect(0f, size - 2f, size, size, fgPaint)
+        canvas.drawRect(size - 2f, 0f, size, size, fgPaint)
     }
 
     companion object {
