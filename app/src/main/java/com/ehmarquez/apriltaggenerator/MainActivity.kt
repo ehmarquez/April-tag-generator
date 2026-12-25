@@ -43,6 +43,7 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
     private var immersive: Boolean = false
 
     private var frame: Long = 0
+    private var ballTimeSeconds: Float = 0f
     private var nextFrameTimeNanos: Long = 0
     private var lastAdvanceNanos: Long = 0
     private var measuredFps: Float = 0f
@@ -118,6 +119,9 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
         if (lastAdvanceNanos != 0L) {
             val dt = (frameTimeNanos - lastAdvanceNanos) / 1e9f
             if (dt > 0f) {
+                // Real elapsed time, so the ball keeps a fixed speed
+                // regardless of the selected frame rate.
+                ballTimeSeconds += dt
                 val instant = 1f / dt
                 measuredFps =
                     if (measuredFps == 0f) instant else measuredFps * 0.85f + instant * 0.15f
@@ -148,6 +152,7 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
         markerView.family = family
         markerView.tagId = displayedId()
         markerView.frame = frame
+        markerView.ballTimeSeconds = ballTimeSeconds
         markerView.measuredFps = measuredFps
         markerView.targetFps = targetFps
         markerView.running = running
@@ -324,6 +329,7 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
             text = "Reset frame"
             setOnClickListener {
                 frame = 0
+                ballTimeSeconds = 0f
                 syncMarkerView()
             }
         }
