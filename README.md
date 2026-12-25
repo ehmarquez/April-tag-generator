@@ -105,3 +105,50 @@ custom Canvas view.
   max brightness and a slight defocus or angle usually help detection.
 - The binary counter wraps every 65536 frames (≈18 minutes at 60 fps,
   ≈18 hours at 1 fps).
+
+## Consistent debug signing (in-place updates)
+
+By default each GitHub Actions runner generates a fresh debug key, so a new
+APK cannot install over the previous one. To sign every CI debug build with
+the same key:
+
+1. Generate a keystore once, locally (or reuse an existing debug keystore):
+
+   ```
+   keytool -genkeypair -v -keystore debug.keystore -alias androiddebugkey \
+     -keyalg RSA -keysize 2048 -validity 10000 \
+     -storepass android -keypass android \
+     -dname "CN=Android Debug,O=Android,C=US"
+   ```
+
+2. Base64-encode it and add it as a repository secret
+   (Settings -> Secrets and variables -> Actions):
+
+   - `DEBUG_KEYSTORE_BASE64` — output of `base64 -w0 debug.keystore`
+     (PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("debug.keystore"))`)
+   - `DEBUG_KEYSTORE_PASSWORD` — keystore password
+   - `DEBUG_KEY_ALIAS` — key alias
+   - `DEBUG_KEY_PASSWORD` — key password
+
+3. In `.github/workflows/build.yml`, decode the keystore before the build
+   step and pass the variables to Gradle:
+
+   ```yaml
+      - name: Decode debug keystore
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+        run: echo "$DEBUG_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/debug.keystore"
+
+      - name: Build debug APK
+        env:
+          DEBUG_KEYSTORE_FILE: ${{ runner.temp }}/debug.keystore
+          DEBUG_KEYSTORE_PASSWORD: ${{ secrets.DEBUG_KEYSTORE_PASSWORD }}
+          DEBUG_KEY_ALIAS: ${{ secrets.DEBUG_KEY_ALIAS }}
+          DEBUG_KEY_PASSWORD: ${{ secrets.DEBUG_KEY_PASSWORD }}
+        run: gradle assembleDebug --stacktrace
+   ```
+
+`app/build.gradle` picks these up automatically; without them, local builds
+use the default local debug key. The first build signed with the new key
+still requires uninstalling the old app once; after that, updates install
+in place. Never commit the keystore or its passwords to the repo.
