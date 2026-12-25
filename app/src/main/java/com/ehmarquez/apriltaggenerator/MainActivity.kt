@@ -44,6 +44,9 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
 
     private var frame: Long = 0
     private var ballTimeSeconds: Float = 0f
+    private var oledMode: Boolean = false
+    private var pixelShift: Boolean = false
+    private var tagBrightness: Float = 0.75f
     private var nextFrameTimeNanos: Long = 0
     private var lastAdvanceNanos: Long = 0
     private var measuredFps: Float = 0f
@@ -156,6 +159,9 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
         markerView.measuredFps = measuredFps
         markerView.targetFps = targetFps
         markerView.running = running
+        markerView.oledMode = oledMode
+        markerView.pixelShift = pixelShift
+        markerView.tagBrightness = tagBrightness
         markerView.invalidate()
     }
 
@@ -314,6 +320,41 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
             }
         }
         column.addView(brightnessCheck)
+
+        val oledCheck = CheckBox(this).apply {
+            text = "OLED dark mode (black background, grey tag cells)"
+            setOnCheckedChangeListener { _, checked ->
+                oledMode = checked
+                syncMarkerView()
+            }
+        }
+        column.addView(oledCheck)
+
+        val shiftCheck = CheckBox(this).apply {
+            text = "Slow pixel shift (spread OLED burn-in; moves marker)"
+            setOnCheckedChangeListener { _, checked ->
+                pixelShift = checked
+                syncMarkerView()
+            }
+        }
+        column.addView(shiftCheck)
+
+        // Tag brightness slider (OLED mode): 10% .. 100%
+        column.addView(label("Tag brightness in OLED mode (%)"))
+        val brightnessSlider = SeekBar(this).apply {
+            max = 90 // 10% .. 100%
+            progress = 65 // 75%
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                    tagBrightness = (10 + progress) / 100f
+                    syncMarkerView()
+                }
+
+                override fun onStartTrackingTouch(seekBar: SeekBar?) {}
+                override fun onStopTrackingTouch(seekBar: SeekBar?) {}
+            })
+        }
+        column.addView(brightnessSlider)
 
         // Buttons
         val buttonRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
