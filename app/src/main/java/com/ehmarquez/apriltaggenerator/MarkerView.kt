@@ -23,6 +23,10 @@ class MarkerView(context: Context) : View(context) {
     /** Tag width as a fraction of the view width (0.2 .. 1.0). */
     var tagWidthFraction: Float = 0.85f
     var frame: Long = 0
+    /** Seconds of animation time elapsed while running. The ball's position
+     *  is a function of this, not of [frame], so it crosses the screen at
+     *  the same speed at every frame rate -- only its smoothness changes. */
+    var ballTimeSeconds: Float = 0f
     var measuredFps: Float = 0f
     var targetFps: Int = 30
     var running: Boolean = false
@@ -79,15 +83,18 @@ class MarkerView(context: Context) : View(context) {
     private fun drawBallLane(canvas: Canvas, top: Float, laneHeight: Float) {
         val radius = laneHeight * 0.32f
         val cy = top + laneHeight / 2f
-        // Triangle-wave horizontal motion, one full crossing per 60 frames,
-        // plus a vertical bounce with a 30-frame period. Both are pure
-        // functions of the frame counter, so a frozen frame is obvious.
-        val periodX = 120L
-        val phaseX = (frame % periodX).toFloat() / periodX
+        // Triangle-wave horizontal motion at a fixed speed: one full
+        // crossing every 2 seconds (4 s there-and-back), plus a vertical
+        // bounce with a 1 s period. Both are pure functions of elapsed
+        // animation time, so the ball moves at the same speed at any frame
+        // rate -- low fps just makes the same motion steppier, which is
+        // exactly what you want when comparing fluidity across frame rates.
+        val periodX = 4f
+        val phaseX = (ballTimeSeconds % periodX) / periodX
         val triX = if (phaseX < 0.5f) phaseX * 2f else 2f - phaseX * 2f
         val cx = radius + triX * (width - 2f * radius)
-        val periodY = 30L
-        val phaseY = (frame % periodY).toFloat() / periodY
+        val periodY = 1f
+        val phaseY = (ballTimeSeconds % periodY) / periodY
         val triY = if (phaseY < 0.5f) phaseY * 2f else 2f - phaseY * 2f
         val bounce = (triY - 0.5f) * (laneHeight - 2f * radius)
         canvas.drawCircle(cx, cy + bounce, radius, ballPaint)
