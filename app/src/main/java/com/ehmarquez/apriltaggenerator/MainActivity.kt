@@ -254,7 +254,7 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
 
         // Frame-rate selector
         column.addView(label("Frame rate (tag + animation updates)"))
-        val fpsOptions = listOf(1, 2, 5, 10, 15, 24, 30, 60)
+        val fpsOptions = listOf(1, 2, 5, 10, 15, 24, 30, 60, 120, 144, 170, 185)
         val fpsSpinner = Spinner(this).apply {
             adapter = ArrayAdapter(
                 this@MainActivity,
