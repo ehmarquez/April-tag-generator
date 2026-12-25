@@ -15,7 +15,27 @@ android {
         versionName '1.0'
     }
 
+    // Consistent debug signing so CI builds update in place: when the
+    // DEBUG_KEYSTORE_* environment variables are set (GitHub Actions
+    // secrets, see README), the debug build is signed with that keystore
+    // instead of the runner's throwaway debug key. Local builds without
+    // the variables keep using the default local debug key.
+    signingConfigs {
+        debug {
+            def ksFile = System.getenv('DEBUG_KEYSTORE_FILE')
+            if (ksFile) {
+                storeFile file(ksFile)
+                storePassword System.getenv('DEBUG_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('DEBUG_KEY_ALIAS')
+                keyPassword System.getenv('DEBUG_KEY_PASSWORD')
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            signingConfig signingConfigs.debug
+        }
         release {
             minifyEnabled false
         }
