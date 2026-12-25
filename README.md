@@ -33,7 +33,7 @@ All of these update once per displayed frame, at the selected frame rate:
 - **Tag family** — AprilTag 36h11, 25h9, 16h5; ArUco 4x4_50, 5x5_100,
   6x6_250, 7x7_1000.
 - **Tag ID** — type a number or use Prev/Next; clamped to the family's range.
-- **Frame rate** — 1, 2, 5, 10, 15, 24, 30, or 60 fps. Frame pacing uses
+- **Frame rate** — 1, 2, 5, 10, 15, 24, 30, 60, 120, 144, 170, or 185 fps. Frame pacing uses
   `Choreographer` with frame-time accumulation, and the app also requests
   the display mode whose refresh rate is closest to the selection. The
   measured fps is shown on screen.
@@ -91,7 +91,8 @@ custom Canvas view.
 
 - **Display refresh caps the real rate.** The app paces updates at the
   selected fps, but the panel can only show new frames at its refresh rate
-  (typically 60/90/120 Hz). Selecting 60 fps on a 60 Hz panel is the ceiling;
+  (typically 60/90/120 Hz; some gaming phones go to 144/165/185 Hz). Selecting
+  185 fps on a 60 Hz panel still only shows 60 distinct frames per second;
   the on-screen measured fps shows what is actually being achieved. Some
   phones also drop to a lower refresh rate to save power.
 - **Camera exposure / rolling shutter.** At higher frame rates, a camera
