@@ -101,6 +101,15 @@ custom Canvas view.
   different frames. For crisp per-frame captures, use a short camera
   exposure and a display fps comfortably below the camera fps — or match
   them deliberately if that is what you are testing.
+- **Long runs on OLED.** Enable **OLED dark mode**: the background and UI go
+  black and the tag's white cells become grey (brightness set by the
+  **Tag brightness in OLED mode** slider, 10–100%), so far fewer pixels are lit
+  (less power, less burn-in) while the marker keeps black-on-light contrast
+  for detection. The optional **slow pixel shift** orbits the tag by a few
+  pixels over 10 minutes to spread burn-in further; leave it off if the
+  camera measures marker pose. For 12+ hour runs also prefer the lowest
+  brightness your camera still detects reliably at, and keep the phone
+  plugged in with bypass charging if available.
 - **Brightness / moiré.** Screen pixel grids can moiré at some distances;
   max brightness and a slight defocus or angle usually help detection.
 - The binary counter wraps every 65536 frames (≈18 minutes at 60 fps,
